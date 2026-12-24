@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="QuartzLauncher.Desktop.Views.HomePage">
+
+  <UserControl.Styles>
+    <Style Selector="TextBlock.cardTitle">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="TextBlock.cardSub">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+      <Setter Property="Margin" Value="0,4,0,0" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="Border.loaderBadge">
+      <Setter Property="Background" Value="{DynamicResource PrimarySoft}" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="7,2" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="Margin" Value="0,10,0,0" />
+    </Style>
+    <Style Selector="Border.loaderBadge > TextBlock">
+      <Setter Property="FontSize" Value="10.5" />
+      <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+    </Style>
+    <Style Selector="Border.card.selected">
+      <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="18">
+
+      <!-- 顶部主卡片：状态 + 启动 -->
+      <Border Classes="card" Padding="26,24">
+        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+
+          <StackPanel Grid.Row="0" Grid.Column="0" Spacing="8">
+            <TextBlock x:Name="GreetingText" Text="准备好开始了吗" Classes="h1" />
+            <TextBlock x:Name="SubtitleText" Text="正在读取实例…" Classes="muted" />
+          </StackPanel>
+
+          <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="10"
+                      VerticalAlignment="Center">
+            <Button x:Name="LaunchButton" Content="启动游戏" Classes="primary"
+                    Click="Launch_Click" IsEnabled="False" />
+          </StackPanel>
+
+          <!-- 启动进度 -->
+          <StackPanel Grid.Row="1" Grid.ColumnSpan="2" x:Name="ProgressPanel" Margin="0,20,0,0"
+                      Spacing="8" IsVisible="False">
+            <ProgressBar x:Name="LaunchProgress" Minimum="0" Maximum="1" Value="0" />
+            <TextBlock x:Name="ProgressText" Text="" Classes="muted" />
+          </StackPanel>
+
+          <!-- 运行中提示 -->
+          <TextBlock Grid.Row="2" Grid.ColumnSpan="2" x:Name="RunHint" Classes="muted"
+                     Margin="0,14,0,0" IsVisible="False"
+                     Text="游戏已在后台运行，日志写入 数据目录/logs/launch-*.log" />
+        </Grid>
+      </Border>
+
+      <!-- 实例列表 -->
+      <Grid ColumnDefinitions="*,Auto" Margin="2,4,0,0">
+        <TextBlock Text="我的实例" Classes="h2" VerticalAlignment="Center" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+          <Button Content="新建实例" Classes="ghost" Click="ToggleCreate_Click" />
+          <Button Content="打开游戏目录" Classes="ghost" Click="OpenGameDir_Click" />
+        </StackPanel>
+      </Grid>
+
+      <!-- 新建实例表单 -->
+      <Border Classes="card" x:Name="CreatePanel" IsVisible="False" Padding="20">
+        <StackPanel Spacing="12">
+          <TextBlock Text="新建实例" Classes="h2" />
+          <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="10">
+            <TextBox x:Name="NewNameBox" Watermark="实例名称，例如 生存" />
+            <TextBox Grid.Column="1" x:Name="NewVersionBox" Watermark="游戏版本，例如 1.21.4" />
+            <Button Grid.Column="2" Content="创建" Classes="primary" Click="Create_Click" />
+          </Grid>
+          <TextBlock Text="创建后需要在「版本」页或首次启动时补齐游戏文件。"
+                     Classes="muted" />
+        </StackPanel>
+      </Border>
+
+      <WrapPanel x:Name="InstancePanel" Orientation="Horizontal" ItemWidth="250" />
+
+      <!-- 选中实例的独立设置：Java、内存、JVM 参数、游戏目录 -->
+      <Border Classes="card" x:Name="InstanceSettingsCard" IsVisible="False" Padding="20">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock x:Name="InstanceSettingsTitle" Classes="h2" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="删除实例" Classes="ghost" Click="DeleteInstance_Click" />
+          </Grid>
+
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="12" RowDefinitions="Auto,Auto">
+            <StackPanel Spacing="6">
+              <TextBlock Text="Java 路径（留空 = 按版本要求自动选）" Classes="muted" />
+              <TextBox x:Name="InstanceJavaBox" Watermark="留空 = 自动" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="6">
+              <TextBlock Text="内存上限 MB（0 = 跟随全局）" Classes="muted" />
+              <TextBox x:Name="InstanceMemoryBox" Watermark="0" />
+            </StackPanel>
+            <StackPanel Grid.Row="1" Spacing="6" Margin="0,12,0,0">
+              <TextBlock Text="额外 JVM 参数" Classes="muted" />
+              <TextBox x:Name="InstanceJvmBox" Watermark="例如 -XX:+UseG1GC" />
+            </StackPanel>
+            <StackPanel Grid.Row="1" Grid.Column="1" Spacing="6" Margin="0,12,0,0">
+              <TextBlock Text="游戏目录（留空 = 实例目录）" Classes="muted" />
+              <TextBox x:Name="InstanceDirBox" Watermark="留空 = 默认" />
+            </StackPanel>
+          </Grid>
+
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Content="保存实例设置" Classes="primary" Click="SaveInstance_Click" />
+            <TextBlock x:Name="InstanceSaveStatus" Classes="muted" VerticalAlignment="Center" />
+          </StackPanel>
+
+          <!-- 删除确认：不做弹窗，就地展开，避免多一层窗口 -->
+          <Border x:Name="DeleteConfirm" IsVisible="False" CornerRadius="10" Padding="14"
+                  Background="{DynamicResource PrimarySoft}">
+            <StackPanel Spacing="10">
+              <TextBlock x:Name="DeleteConfirmText" TextWrapping="Wrap"
+                         Foreground="{DynamicResource TextPrimary}" />
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Button Content="确认删除" Classes="primary" Click="ConfirmDelete_Click" />
+                <Button Content="取消" Classes="ghost" Click="CancelDelete_Click" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <!-- 空状态 -->
+      <Border Classes="card" x:Name="EmptyState" IsVisible="False" Padding="30">
+        <StackPanel Spacing="10" HorizontalAlignment="Center">
+          <TextBlock Text="还没有任何实例" Classes="h2" HorizontalAlignment="Center" />
+          <TextBlock Text="点右上角「新建实例」填个名字和版本号即可开始。"
+                     Classes="muted" HorizontalAlignment="Center" />
+        </StackPanel>
+      </Border>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="QuartzLauncher.Desktop.Views.SettingsPage">
+
+  <UserControl.Styles>
+    <Style Selector="TextBlock.fieldLabel">
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+      <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,*,Auto">
+
+    <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,16">
+      <TextBlock Text="设置" Classes="h1" />
+      <TextBlock Text="改动会在下次启动游戏时生效" Classes="muted" />
+    </StackPanel>
+
+    <ScrollViewer Grid.Row="1" x:Name="SettingsScroll" VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="14">
+
+        <!-- Java -->
+        <Border Classes="card">
+          <StackPanel Spacing="12">
+            <TextBlock Text="Java 运行环境" Classes="h2" />
+            <TextBlock Text="每个 Minecraft 版本对 Java 主版本有硬性要求，选错了会直接启动失败。"
+                       Classes="muted" />
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="自动检测到的 Java" Classes="fieldLabel" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <ComboBox x:Name="JavaCombo" HorizontalAlignment="Stretch" />
+                <Button Grid.Column="1" Content="重新检测" Classes="ghost" Click="RescanJava_Click" />
+              </Grid>
+            </StackPanel>
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="手动指定路径（留空则用上面的自动选择）" Classes="fieldLabel" />
+              <TextBox x:Name="JavaPathBox" Watermark="/usr/lib/jvm/java-21-openjdk/bin/java" />
+            </StackPanel>
+
+            <CheckBox x:Name="AutoJavaCheck" Content="按版本要求自动挑 Java" />
+          </StackPanel>
+        </Border>
+
+        <!-- 账号 -->
+        <Border Classes="card">
+          <StackPanel Spacing="12">
+            <TextBlock Text="账号" Classes="h2" />
+            <TextBlock x:Name="AccountSummary" Classes="muted" TextWrapping="Wrap" />
+
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Button x:Name="MicrosoftLoginButton" Content="使用 Microsoft 账号登录"
+                      Classes="primary" Click="LoginMicrosoft_Click" />
+              <Button x:Name="LogoutButton" Content="退出正版" Classes="ghost"
+                      Click="Logout_Click" IsVisible="False" />
+            </StackPanel>
+
+            <ComboBox x:Name="AccountCombo" IsVisible="False" HorizontalAlignment="Stretch"
+                      SelectionChanged="AccountCombo_SelectionChanged" />
+
+            <SelectableTextBlock x:Name="LoginStatus" IsVisible="False"
+                                 TextWrapping="Wrap" Classes="muted" />
+          </StackPanel>
+        </Border>
+
+        <!-- 游戏 -->
+        <Border Classes="card">
+          <StackPanel Spacing="12">
+            <TextBlock Text="游戏" Classes="h2" />
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="玩家名（离线模式使用）" Classes="fieldLabel" />
+              <TextBox x:Name="PlayerNameBox" Watermark="Steve" />
+            </StackPanel>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+              <StackPanel Spacing="6">
+                <TextBlock Text="分配内存（MB）" Classes="fieldLabel" />
+                <TextBox x:Name="MemoryBox" Watermark="4096" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="6">
+                <TextBlock Text="下载并发数" Classes="fieldLabel" />
+                <TextBox x:Name="WorkersBox" Watermark="64" />
+              </StackPanel>
+            </Grid>
+
+            <CheckBox x:Name="AutoMemoryCheck" Content="按物理内存自动推荐（推荐的分配值见「关于」）" />
+          </StackPanel>
+        </Border>
+
+        <!-- 外观 -->
+        <Border Classes="card">
+          <StackPanel Spacing="12">
+            <TextBlock Text="外观" Classes="h2" />
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Button Content="浅色" Classes="ghost" Click="LightTheme_Click" />
+              <Button Content="深色" Classes="ghost" Click="DarkTheme_Click" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- 关于 -->
+        <Border Classes="card">
+          <StackPanel Spacing="10">
+            <TextBlock Text="关于" Classes="h2" />
+            <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
+              <TextBlock Text="版本" Classes="muted" />
+              <TextBlock Grid.Column="1" x:Name="VersionValue" Foreground="{DynamicResource TextPrimary}" />
+
+              <TextBlock Grid.Row="1" Text="数据目录" Classes="muted" />
+              <SelectableTextBlock Grid.Row="1" Grid.Column="1" x:Name="DataDirValue"
+                                   Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+
+              <TextBlock Grid.Row="2" Text="游戏目录" Classes="muted" />
+              <SelectableTextBlock Grid.Row="2" Grid.Column="1" x:Name="GameDirValue"
+                                   Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+
+              <TextBlock Grid.Row="3" Text="推荐内存" Classes="muted" />
+              <TextBlock Grid.Row="3" Grid.Column="1" x:Name="RecommendedValue"
+                         Foreground="{DynamicResource TextPrimary}" />
+            </Grid>
+
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Button Content="打开数据目录" Classes="ghost" Click="OpenDataDir_Click" />
+              <Button Content="打开日志目录" Classes="ghost" Click="OpenLogDir_Click" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- 署名：上游许可要求「关于」处首位给出开发者署名与联系方式，并公开源码 -->
+        <Border Classes="card">
+          <StackPanel Spacing="8">
+            <TextBlock Text="署名与许可" Classes="h2" />
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TextPrimary}"
+                       Text="本程序是第三方基于「星落 LaunCher」独立进行的二次创作，与原作者无隶属关系。" />
+            <TextBlock TextWrapping="Wrap" Classes="muted"
+                       Text="原作者：starfall　联系方式：dev@starfallmc.top / 2840109628@qq.com" />
+            <TextBlock TextWrapping="Wrap" Classes="muted"
+                       Text="上游项目：github.com/a9008CE/StarfallLauncher　本移植版源码随分发一并公开。" />
+            <TextBlock TextWrapping="Wrap" Classes="muted"
+                       Text="沿用《星落 LaunCher 分发有限许可》：不得倒卖、不得付费下载、不得移除正版购买劝导。" />
+          </StackPanel>
+        </Border>
+
+      </StackPanel>
+    </ScrollViewer>
+
+    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,14,0,0">
+      <TextBlock x:Name="SaveStatus" Classes="muted" VerticalAlignment="Center" />
+      <Button Grid.Column="1" Content="保存设置" Classes="primary" Click="Save_Click" />
+    </Grid>
+  </Grid>
+</UserControl>

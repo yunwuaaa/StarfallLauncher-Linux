@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- 关键：目标框架是 net8.0，不是 net8.0-windows。
+         Core 不引用任何 WPF / WinForms 程序集，才能在 Linux 上加载。 -->
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>StarfallLauncher.Core</AssemblyName>
+    <RootNamespace>QuartzLauncher</RootNamespace>
+    <Version>1.1.10</Version>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <!-- 这两个包在非 Windows 上调用会抛异常，代码里都用 PlatformInfo.IsWindows 守着 -->
+    <PackageReference Include="Microsoft.Win32.Registry" Version="5.0.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+  </ItemGroup>
+
+</Project>

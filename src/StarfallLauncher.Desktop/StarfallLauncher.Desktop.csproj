@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>starfall-launcher</AssemblyName>
+    <RootNamespace>QuartzLauncher.Desktop</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <Version>1.1.10</Version>
+    <Company>星落 LaunCher 开发组</Company>
+    <Product>星落 LaunCher（Linux 移植版）</Product>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Diagnostics" Version="11.3.24" Condition="'$(Configuration)' == 'Debug'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\StarfallLauncher.Core\StarfallLauncher.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- .axaml 由 Avalonia SDK 默认通配，重复声明会触发「同一资源键两次」的启动异常 -->
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 截图工具要读页面内部状态（比如 Java 探测是否结束），只放开给它 -->
+    <InternalsVisibleTo Include="starfall-shots" />
+  </ItemGroup>
+
+</Project>

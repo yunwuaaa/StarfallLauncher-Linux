@@ -1,0 +1,117 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="QuartzLauncher.Desktop.Views.MainWindow"
+        Title="星落 LaunCher"
+        Width="1120" Height="720"
+        MinWidth="940" MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource WindowBg}"
+        SystemDecorations="Full">
+
+  <Grid ColumnDefinitions="236,*">
+
+    <!-- ================= 侧栏 ================= -->
+    <Border Grid.Column="0"
+            Background="{DynamicResource SidebarBg}"
+            BorderBrush="{DynamicResource CardBorder}"
+            BorderThickness="0,0,1,0">
+      <DockPanel LastChildFill="True">
+
+        <!-- 品牌区 -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="20,22,16,18" Spacing="10">
+          <Border Width="34" Height="34" CornerRadius="10" Background="{DynamicResource PrimaryBrush}">
+            <TextBlock Text="星" FontSize="17" FontWeight="Bold"
+                       Foreground="{DynamicResource PrimaryText}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel VerticalAlignment="Center" Spacing="1">
+            <TextBlock Text="星落 LaunCher" FontSize="14" FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextPrimary}" />
+            <TextBlock Text="Linux 移植版" Classes="muted" FontSize="11" />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- 底部：主题切换 + 版本 -->
+        <StackPanel DockPanel.Dock="Bottom" Margin="14,8,14,16" Spacing="10">
+          <Button x:Name="ThemeButton" Classes="nav" Click="Theme_Click">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Path Data="M12 3 A9 9 0 1 0 12 21 A9 9 0 0 0 12 3 Z M12 3 A9 9 0 0 1 12 21 Z"
+                    Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.4"
+                    Width="16" Height="16" Stretch="Uniform" />
+              <TextBlock x:Name="ThemeButtonText" Text="切换到深色" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <TextBlock x:Name="VersionText" Classes="muted" FontSize="11" Margin="14,0,0,0" />
+        </StackPanel>
+
+        <!-- 导航 -->
+        <StackPanel Margin="14,0" Spacing="0">
+          <TextBlock Text="导航" Classes="section" Margin="14,4,0,8" />
+
+          <Button x:Name="NavHome" Classes="nav active" Click="Nav_Click" Tag="home">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Path Data="M3 11 L12 4 L21 11 V20 H14 V14 H10 V20 H3 Z"
+                    Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.6"
+                    StrokeJoin="Round" Width="16" Height="16" Stretch="Uniform" />
+              <TextBlock Text="首页" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+
+          <Button x:Name="NavVersions" Classes="nav" Click="Nav_Click" Tag="versions">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Path Data="M4 4 H10 V10 H4 Z M14 4 H20 V10 H14 Z M4 14 H10 V20 H4 Z M14 14 H20 V20 H14 Z"
+                    Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.4"
+                    Width="16" Height="16" Stretch="Uniform" />
+              <TextBlock Text="版本" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+
+          <Button x:Name="NavDownloads" Classes="nav" Click="Nav_Click" Tag="downloads">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Path Data="M12 3 V13 M8 9 L12 13 L16 9 M4 20 H20"
+                    Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.6"
+                    StrokeLineCap="Round" Width="16" Height="16" Stretch="Uniform" />
+              <TextBlock Text="下载" VerticalAlignment="Center" />
+              <Border x:Name="DownloadBadge" IsVisible="False" CornerRadius="8"
+                      Background="{DynamicResource PrimaryBrush}" Padding="6,1" Margin="6,0,0,0">
+                <TextBlock x:Name="DownloadBadgeText" Text="0" FontSize="10"
+                           Foreground="{DynamicResource PrimaryText}" />
+              </Border>
+            </StackPanel>
+          </Button>
+
+          <Button x:Name="NavSettings" Classes="nav" Click="Nav_Click" Tag="settings">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Path Data="M4 7 H14 M18 7 H20 M4 12 H6 M10 12 H20 M4 17 H12 M16 17 H20 M14 5 V9 M6 10 V14 M12 15 V19"
+                    Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.6"
+                    StrokeLineCap="Round" Width="16" Height="16" Stretch="Uniform" />
+              <TextBlock Text="设置" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- ================= 主区域 ================= -->
+    <Grid Grid.Column="1" RowDefinitions="46,*">
+
+      <!-- 顶部条：Windows 下是自绘窗口栏，Linux 下保留原生标题栏、这里只放页面标题 -->
+      <Border Grid.Row="0" Background="Transparent" PointerPressed="TitleBar_PointerPressed">
+        <Grid ColumnDefinitions="*,Auto" Margin="26,0,10,0">
+          <TextBlock x:Name="PageTitle" Text="首页" VerticalAlignment="Center"
+                     FontSize="11.5" FontWeight="SemiBold"
+                     Foreground="{DynamicResource TextMuted}" />
+
+          <StackPanel x:Name="ChromePanel" Grid.Column="1" Orientation="Horizontal"
+                      VerticalAlignment="Center" Spacing="2" IsVisible="False">
+            <Button Classes="chrome" Content="—" Click="Minimize_Click" />
+            <Button Classes="chrome" Content="□" Click="Maximize_Click" />
+            <Button Classes="chrome" Content="✕" Click="Close_Click" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <ContentControl Grid.Row="1" x:Name="PageHost" Margin="26,6,26,22" />
+    </Grid>
+  </Grid>
+</Window>

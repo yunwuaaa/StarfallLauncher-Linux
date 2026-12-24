@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="QuartzLauncher.Desktop.Views.VersionsPage">
+
+  <UserControl.Styles>
+    <Style Selector="TextBlock.versionId">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+    </Style>
+    <Style Selector="Border.versionRow">
+      <Setter Property="Background" Value="{DynamicResource CardBg}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Padding" Value="16,12" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,Auto,*">
+
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,16">
+      <StackPanel Spacing="4">
+        <TextBlock Text="版本管理" Classes="h1" />
+        <TextBlock x:Name="VersionSummary" Classes="muted" Text="正在读取…" />
+      </StackPanel>
+      <Button Grid.Column="1" Content="刷新" Classes="ghost" VerticalAlignment="Center"
+              Click="Refresh_Click" />
+    </Grid>
+
+    <!-- 安装新版本 -->
+    <Border Grid.Row="1" Classes="card" Margin="0,0,0,16" Padding="20">
+      <StackPanel Spacing="12">
+        <TextBlock Text="安装新版本" Classes="h2" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+          <TextBox x:Name="VersionInput" Watermark="输入版本号，例如 1.21.4" />
+          <Button Grid.Column="1" x:Name="InstallButton" Content="下载并安装"
+                  Classes="primary" Click="Install_Click" />
+        </Grid>
+        <StackPanel x:Name="InstallProgressPanel" Spacing="6" IsVisible="False">
+          <ProgressBar x:Name="InstallProgress" Minimum="0" Maximum="1" Value="0" />
+          <TextBlock x:Name="InstallStatus" Classes="muted" Text="" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- 已安装列表 -->
+    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+      <StackPanel x:Name="VersionList" Spacing="0" />
+    </ScrollViewer>
+  </Grid>
+</UserControl>

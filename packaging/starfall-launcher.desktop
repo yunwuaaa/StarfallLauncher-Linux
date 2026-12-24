@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=星落 LaunCher Linux 移植版
+GenericName=Minecraft Launcher
+Comment=第三方修改版：基于星落 LaunCher 移植的 Linux Minecraft 启动器
+Comment[en_US]=Third-party Linux port of Starfall Launcher
+Exec=starfall-launcher %U
+Icon=starfall-launcher
+Terminal=false
+Categories=Game;
+Keywords=Minecraft;Launcher;MC;
+StartupWMClass=starfall-launcher
+StartupNotify=true

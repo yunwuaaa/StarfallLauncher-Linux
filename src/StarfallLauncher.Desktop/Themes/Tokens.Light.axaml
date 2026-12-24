@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  浅色主题令牌。数值直接取自原 Themes/Styles.xaml + Models/Theme.cs 的默认配色，
+  保证移植后视觉与 Windows 版一致，而不是变成另一个软件。
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <SolidColorBrush x:Key="WindowBg" Color="#F4F7FB" />
+  <SolidColorBrush x:Key="SidebarBg" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="CardBg" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="CardBorder" Color="#DCE5EE" />
+  <SolidColorBrush x:Key="Divider" Color="#E8EFF6" />
+
+  <SolidColorBrush x:Key="TextPrimary" Color="#1B2D43" />
+  <SolidColorBrush x:Key="TextMuted" Color="#7B8DA3" />
+
+  <SolidColorBrush x:Key="PrimaryBrush" Color="#2878E8" />
+  <SolidColorBrush x:Key="PrimaryHover" Color="#1F6AD6" />
+  <SolidColorBrush x:Key="PrimarySoft" Color="#E8F1FE" />
+  <SolidColorBrush x:Key="PrimaryText" Color="#FFFFFF" />
+
+  <SolidColorBrush x:Key="HoverBg" Color="#EFF4FA" />
+  <SolidColorBrush x:Key="InputBg" Color="#FFFFFF" />
+
+  <SolidColorBrush x:Key="DangerBrush" Color="#DC2626" />
+  <SolidColorBrush x:Key="SuccessBrush" Color="#16A34A" />
+  <SolidColorBrush x:Key="WarningBrush" Color="#D97706" />
+
+</ResourceDictionary>

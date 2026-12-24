@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="QuartzLauncher.Desktop.Views.DownloadsPage">
+
+  <Grid RowDefinitions="Auto,*">
+
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,16">
+      <StackPanel Spacing="4">
+        <TextBlock Text="下载中心" Classes="h1" />
+        <TextBlock x:Name="SummaryText" Classes="muted" Text="没有正在进行的任务" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <Button Content="全部暂停" Classes="ghost" Click="PauseAll_Click" />
+        <Button Content="全部取消" Classes="ghost" Click="CancelAll_Click" />
+      </StackPanel>
+    </Grid>
+
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+      <ItemsControl x:Name="TaskList">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Background="{DynamicResource CardBg}"
+                    BorderBrush="{DynamicResource CardBorder}"
+                    BorderThickness="1" CornerRadius="14"
+                    Padding="16,14" Margin="0,0,0,10">
+              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Name}"
+                           FontSize="14" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimary}"
+                           TextTrimming="CharacterEllipsis" />
+
+                <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                  <Button Content="暂停" Classes="ghost" Padding="12,4" FontSize="12"
+                          Click="Pause_Click" />
+                  <Button Content="取消" Classes="ghost" Padding="12,4" FontSize="12"
+                          Click="Cancel_Click" />
+                </StackPanel>
+
+                <ProgressBar Grid.Row="1" Grid.ColumnSpan="2"
+                             Minimum="0" Maximum="1" Value="{Binding Progress}" />
+
+                <Grid Grid.Row="2" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding StatusText}" Classes="muted" />
+                  <TextBlock Grid.Column="1" Text="{Binding Speed}" Classes="muted" />
+                </Grid>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+
+    <TextBlock Grid.Row="1" x:Name="EmptyState"
+               Text="下载队列是空的。在「版本」页安装游戏，或首次启动实例时会自动排队。"
+               Classes="muted" Margin="4,10,0,0" IsVisible="True" />
+  </Grid>
+</UserControl>

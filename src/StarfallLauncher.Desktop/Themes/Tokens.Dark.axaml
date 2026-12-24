@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 深色主题令牌，对应原 Theme.ForMode(..., "dark") 的取值 -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <SolidColorBrush x:Key="WindowBg" Color="#0B1220" />
+  <SolidColorBrush x:Key="SidebarBg" Color="#0E1624" />
+  <SolidColorBrush x:Key="CardBg" Color="#131C2B" />
+  <SolidColorBrush x:Key="CardBorder" Color="#22304A" />
+  <SolidColorBrush x:Key="Divider" Color="#1A2537" />
+
+  <SolidColorBrush x:Key="TextPrimary" Color="#E6EDF5" />
+  <SolidColorBrush x:Key="TextMuted" Color="#8494A7" />
+
+  <SolidColorBrush x:Key="PrimaryBrush" Color="#2B86E5" />
+  <SolidColorBrush x:Key="PrimaryHover" Color="#3A95F2" />
+  <SolidColorBrush x:Key="PrimarySoft" Color="#16243A" />
+  <SolidColorBrush x:Key="PrimaryText" Color="#FFFFFF" />
+
+  <SolidColorBrush x:Key="HoverBg" Color="#17202F" />
+  <SolidColorBrush x:Key="InputBg" Color="#0F1826" />
+
+  <SolidColorBrush x:Key="DangerBrush" Color="#EF4444" />
+  <SolidColorBrush x:Key="SuccessBrush" Color="#22C55E" />
+  <SolidColorBrush x:Key="WarningBrush" Color="#F59E0B" />
+
+</ResourceDictionary>

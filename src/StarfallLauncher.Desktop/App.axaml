@@ -1,0 +1,16 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="QuartzLauncher.Desktop.App"
+             RequestedThemeVariant="Light">
+
+  <!--
+    只保留 FluentTheme 作为控件行为基座（键盘导航、焦点、滚动）。
+    视觉全部由 Themes/Controls.axaml + Tokens.*.axaml 覆盖，
+    这样能对齐 Windows 版的观感，而不是直接长成 Fluent Design。
+  -->
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://starfall-launcher/Themes/Controls.axaml" />
+  </Application.Styles>
+
+</Application>
