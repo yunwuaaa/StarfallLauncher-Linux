@@ -4,7 +4,7 @@
 
 做法是**拆 Core + Avalonia 重写界面**：把 `Models` / `Services` 抽成一个不依赖 WPF 的 `net8.0` 类库，把 Windows 专属实现改成带平台分支的实现，界面用 Avalonia 11 重写。原生 Win32 代码一行不留，`,net8.0-windows` / `win-x64` 的绑定也全部解除。
 
-> 这是第三方基于星落 LaunCher 独立进行的二次创作，与原作者无隶属关系。原作者：starfall（dev@starfallmc.top / 2840109628@qq.com）。许可见 [LICENSE](LICENSE)。
+> 这是第三方基于星落 LaunCher 独立进行的二次创作，与原作者无隶属关系。原作者：starfall（2840109628@qq.com）。许可见 [LICENSE](LICENSE)。
 
 ## 目录
 
