@@ -1,10 +1,14 @@
-# 星落 LaunCher · Linux 移植版（第三方修改）
+# StarfallLauncher-Linux（SFL-Linux）
+
+> 原名「星落 LaunCher · Linux 移植版」，从 1.1.12 起统一为 StarfallLauncher-Linux，缩写 SFL-Linux。
 
 把 [StarfallLauncher（星落 LaunCher）](https://github.com/a9008CE/StarfallLauncher) 这个 C# / .NET 8 / WPF 的 Windows 专用 Minecraft 启动器，移植成能在 Linux 上跑的版本。
 
 做法是**拆 Core + Avalonia 重写界面**：把 `Models` / `Services` 抽成一个不依赖 WPF 的 `net8.0` 类库，把 Windows 专属实现改成带平台分支的实现，界面用 Avalonia 11 重写。原生 Win32 代码一行不留，`,net8.0-windows` / `win-x64` 的绑定也全部解除。
 
-> 这是第三方基于星落 LaunCher 独立进行的二次创作，与原作者无隶属关系。原作者：starfall（2840109628@qq.com）。许可见 [LICENSE](LICENSE)。
+> 这是第三方基于星落 LaunCher 独立进行的二次创作，与原作者无隶属关系。原作者：starfall（dev@starfallmc.top / 2840109628@qq.com）。许可见 [LICENSE](LICENSE)。
+
+**当前版本 1.1.12，只跑离线模式。** Microsoft 正版登录的入口与命令已移除——移植版的 Microsoft 应用注册还没获批，没有 client_id 就走不通 OAuth，留一个点了必然失败的按钮没有意义。配置里残留的在线状态会在启动时自动迁回离线，不会拿着过期 token 去请求。
 
 ## 目录
 
@@ -20,7 +24,7 @@ packaging/                     .desktop、图标、deb / AppImage 打包脚本
 docs/PORTING.md                逐文件移植说明、API 替换表、平台分叉点
 docs/screenshots/              界面截图
 PLATFORMS.md                   发行版支持矩阵、依赖安装命令、实测记录
-RELEASE_NOTES.md               发布说明（可直接作 Release 正文）
+fx.md                          发行页文案（可直接作 Release 正文）
 ```
 
 ## 构建
@@ -84,6 +88,24 @@ dotnet run --project src/StarfallLauncher.Cli -- login             # 正版登�
 
 之所以只用四个页面：原版 30 多个页面里，皮肤系统、模组市场、公告（WebView2）、AI 助手这几块要么强依赖 Windows，要么依赖在线服务，不属于「让启动器在 Linux 上跑起来」的必要范围。Core 里的 Modrinth / CurseForge / Modpack 等服务都留着了，界面接上就能用。
 
+## 系统依赖自检
+
+启动时会自动检查一遍系统库（X11 / OpenGL / OpenAL / OpenSSL / ICU / 中文字体等）。
+缺东西不会静默失败，而是弹一个框列出缺什么、要装哪些包，点「自动安装」会调 `pkexec` 请求管理员授权后装上；
+不想让它装，可以把框里的命令复制到终端自己跑。设置页有常驻的「运行环境」卡片，随时能重新检查。
+
+命令行同样能查，退出码 0 = 全就绪、2 = 有缺失，方便脚本判断：
+
+```bash
+sfl deps          # 只看
+sfl deps --fix    # 顺手装上
+```
+
+依赖分两组，判断依据是运行时实际加载的 `.so`：
+
+- **启动器自己要用**：X11、OpenGL、FreeType、OpenSSL、ICU、中文字体 —— 缺了界面直接起不来
+- **进游戏才用**：Xrandr、Xcursor、XInput2、OpenAL —— 启动器能开，但客户端会崩在图形或音频初始化
+
 ## 运行环境依赖
 
 Minecraft 客户端自己要 `dlopen` 这些库，缺了会在 GLFW / OpenAL 初始化处崩：
@@ -101,7 +123,8 @@ sudo apt install libgl1 libx11-6 libxrandr2 libxcursor1 libxi6 libopenal1 libfre
 ```bash
 cd packaging
 ./build.sh publish     # 自包含版本 → dist/publish（约 93MB，用户机器不需要装 .NET）
-./build.sh deb         # → dist/starfall-launcher_1.1.10_amd64.deb（约 34MB）
+./build.sh singlefile  # 单个可执行文件 → dist/starfalllauncher-linux-1.1.12-x64（约 44MB）
+./build.sh deb         # → dist/starfalllauncher-linux_1.1.12_amd64.deb（约 34MB）
 ./build.sh appimage    # → dist/*.AppImage（需要 appimagetool）
 ```
 
@@ -109,8 +132,7 @@ cd packaging
 
 ## 已知边界
 
-- **登录**：正版登录已接到界面和命令行。授权走本机回环回调，端口由内核分配（原来是固定的 80 端口，Linux 上普通用户绑不了）。token 用 libsecret 或本机密钥加密存储；没有系统级凭据服务时退化成密钥文件，换机器需要重登。
-  回调地址是 `http://localhost:<随机端口>`，依赖 Azure 应用注册里 `http://localhost` 忽略端口的约定。若原作者更换了应用注册，这里需要跟着改。
+- **登录**：**当前不提供正版登录**。Microsoft 应用注册尚未获批，没有 client_id 无法完成 OAuth；界面里的登录入口和 CLI 的 `login` / `logout` 已经删掉，避免给出一个必然失败的按钮。授权回调的实现（动态端口回环，见 `MicrosoftAuthService`）保留在 Core 里，拿到注册信息后接回界面即可——不需要再动端口逻辑，Linux 普通用户也能用。
 - **自动更新**：`UpdateService` 目前只认 Windows 安装包，Linux 侧只显示版本号，不做自更新。
 - **皮肤/披风**：原实现依赖 WebView2 做登录与皮肤预览，未移植。
 - **窗口装饰**：默认用系统原生标题栏。自绘标题栏的入口和事件都留着（`MainWindow` 里 `ChromePanel`），但没启用，因为 Linux 各 WM 差异大，自绘容易丢平铺/阴影/贴边行为。

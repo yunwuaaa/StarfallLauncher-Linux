@@ -6,13 +6,28 @@
 
 发布包是 `linux-x64` **自包含**构建（用户不需要装 .NET），实测运行在 **Ubuntu 22.04.5 LTS**。
 
+**单文件版（`starfalllauncher-linux-1.1.12-x64`）不是「什么都不需要」**：.NET 运行时和 Avalonia 的两个原生库（`libSkiaSharp` / `libHarfBuzzSharp`）确实都嵌在那个 44 MB 文件里，运行时自解压到 `~/.net/<文件名>/<哈希>/`；但图形、字体、加密这些库仍然用系统自带的，不会随包分发。缺了它们，单文件一样打不开——区别只是不用解压目录树。
+
 二进制要求的最低 glibc 是 **2.17**（对 `libSkiaSharp.so` / `libHarfBuzzSharp.so` / `libcoreclr.so` / `libSystem.Native.so` 逐个跑 `objdump -T` 取到的最高 `GLIBC_*` 符号版本）。glibc 2.17 是 2012 年的水平，所以**卡人的从来不是 glibc，而是下面这几样系统库**。
+
+## 依赖分两组（按运行时实测加载）
+
+拿运行中的单文件进程去读 `/proc/<pid>/maps`，得到它真正加载的 `.so`。结论是：
+
+| 分组 | 库 | 影响 |
+| --- | --- | --- |
+| **启动器自己就要用** | `libX11` `libGL`/`libGLX` `libfontconfig` `libfreetype` `libicu*` `libssl.so.3` `libstdc++` `libgcc_s` | 缺了界面直接起不来 |
+| **进游戏才用** | `libXrandr` `libXcursor` `libXi` `libopenal` | 启动器能开，Minecraft 客户端会崩在 GLFW / OpenAL 初始化 |
+| **包内自带** | `libSkiaSharp.so` `libHarfBuzzSharp.so`（+ 整个 .NET 运行时） | 不需要系统提供 |
+
+启动器里的自检就是照这张表做的，所以报告会区分「启动器缺」和「进游戏缺」，不会把游戏的锅算到启动器头上。
 
 ## 六条硬性条件
 
 | 条件 | 要求 | 不满足会怎样 |
 | --- | --- | --- |
 | CPU 架构 | x86-64（amd64） | 未提供 arm64 / aarch64 包，需自行编译 |
+| 磁盘（单文件版） | 约 120 MB 可用 | 首次运行要把内嵌的原生库解到 `~/.net/` |
 | C 运行库 | glibc ≥ 2.17 | Alpine 等 musl 发行版直接跑不起来 |
 | Unicode 数据 | ICU（`libicuuc` + `libicui18n`） | 运行时 `dlopen` 失败，启动即报错 |
 | TLS | `libssl.so.3` 或 `libssl.so.1.1` | 登录、下载版本、装 Java 全部失败 |
@@ -83,7 +98,7 @@ sudo zypper install Mesa-libGL1 libX11-6 libXrandr2 libXcursor1 libXi6 openal-so
 启动器能装能起，但 Minecraft 客户端还有自己的要求：Java 版本必须对（1.20.5+ 要 Java 21，1.21.4 用 21），声卡要能被 OpenAL 认到。启动器里的 `doctor` 会逐项检查并指出缺什么：
 
 ```bash
-starfall-launcher-cli doctor
+sfl doctor
 ```
 
 ## 实测记录
