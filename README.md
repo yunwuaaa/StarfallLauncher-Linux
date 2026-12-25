@@ -6,7 +6,8 @@
 
 做法是**拆 Core + Avalonia 重写界面**：把 `Models` / `Services` 抽成一个不依赖 WPF 的 `net8.0` 类库，把 Windows 专属实现改成带平台分支的实现，界面用 Avalonia 11 重写。原生 Win32 代码一行不留，`,net8.0-windows` / `win-x64` 的绑定也全部解除。
 
-> 这是第三方基于星落 LaunCher 独立进行的二次创作，与原作者无隶属关系。原作者：starfall（dev@starfallmc.top / 2840109628@qq.com）。许可见 [LICENSE](LICENSE)。
+> 这是第三方基于星落 LaunCher 独立进行的二次创作，与原作者无隶属关系。原作者：starfall（2840109628@qq.com）。许可见 [LICENSE](LICENSE)。
+> 侵权联系：云雾——yunwua@hotmail.com
 
 **当前版本 1.1.12，只跑离线模式。** Microsoft 正版登录的入口与命令已移除——移植版的 Microsoft 应用注册还没获批，没有 client_id 就走不通 OAuth，留一个点了必然失败的按钮没有意义。配置里残留的在线状态会在启动时自动迁回离线，不会拿着过期 token 去请求。
 
