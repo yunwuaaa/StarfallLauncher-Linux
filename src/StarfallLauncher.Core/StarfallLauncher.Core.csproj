@@ -9,7 +9,7 @@
     <LangVersion>latest</LangVersion>
     <AssemblyName>StarfallLauncher.Core</AssemblyName>
     <RootNamespace>QuartzLauncher</RootNamespace>
-    <Version>1.1.10</Version>
+    <Version>1.1.12</Version>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
 

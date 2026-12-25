@@ -43,6 +43,7 @@ public partial class SettingsPage : UserControl
 
         RefreshAccount();
         _ = ScanJavaAsync();
+        _ = RefreshEnvironmentAsync();
     }
 
     /// <summary>滚到底：截图工具要看「署名与许可」那块（截图只截视口）。</summary>
@@ -108,139 +109,122 @@ public partial class SettingsPage : UserControl
 
     // ------------------------------------------------------------------ 账号
 
-    private bool _suppressAccountSwitch;
-    private CancellationTokenSource? _loginCts;
-
+    /// <summary>
+    /// 账号卡：移植版只跑离线模式。
+    /// 正版登录要 Microsoft 应用注册（client_id / 重定向白名单），没批下来之前不能对外提供入口——
+    /// 留一个点了必然失败的按钮，比不提供更糟。
+    /// </summary>
     private void RefreshAccount()
     {
         var data = LauncherHost.Settings.Data;
-        var accounts = MicrosoftAuthService.GetAccounts();
-        var online = data.AuthMode == AuthModes.Microsoft && !string.IsNullOrEmpty(data.AuthUuid);
-
-        AccountSummary.Text = online
-            ? $"正版已登录：{data.AuthPlayerName}　UUID {data.AuthUuid}"
-            : $"离线模式：{data.PlayerName}　（离线登录无法进入开启了正版验证的服务器）";
-
-        LogoutButton.IsVisible = online;
-        MicrosoftLoginButton.Content = online ? "换个账号登录" : "使用 Microsoft 账号登录";
-
-        // 多账号时才需要下拉框；只有一个账号时直接用
-        _suppressAccountSwitch = true;
-        try
-        {
-            if (accounts.Count > 1)
-            {
-                AccountCombo.ItemsSource = accounts
-                    .Select(a => a.PlayerName + (a.Id == data.ActiveMicrosoftAccountId ? "　（当前）" : ""))
-                    .ToList();
-                var current = 0;
-                for (var i = 0; i < accounts.Count; i++)
-                {
-                    if (accounts[i].Id != data.ActiveMicrosoftAccountId) continue;
-                    current = i;
-                    break;
-                }
-                AccountCombo.SelectedIndex = current;
-                AccountCombo.IsVisible = true;
-            }
-            else
-            {
-                AccountCombo.ItemsSource = null;
-                AccountCombo.IsVisible = false;
-            }
-        }
-        finally
-        {
-            _suppressAccountSwitch = false;
-        }
-    }
-
-    private async void LoginMicrosoft_Click(object? sender, RoutedEventArgs e)
-    {
-        // 同一个按钮兼职「取消」：登录要等用户在浏览器里操作，没有退出口只能干等 5 分钟
-        if (_loginCts != null)
-        {
-            _loginCts.Cancel();
-            return;
-        }
-
-        _loginCts = new CancellationTokenSource(TimeSpan.FromMinutes(5));
-        MicrosoftLoginButton.Content = "取消登录";
-        LoginStatus.IsVisible = true;
-        LoginStatus.Text = "正在准备授权链接…";
-
-        try
-        {
-            // 链接先显示出来：桌面环境没装浏览器、或 xdg-open 不可用时，用户可以手动复制到任意浏览器
-            var profile = await MicrosoftAuthService.LoginWithBrowserAsync(
-                url => LoginStatus.Text = "浏览器没自动打开的话，复制下面的地址手动访问：\n" + url,
-                _loginCts.Token);
-
-            LoginStatus.Text = $"登录成功：{profile.Name}";
-            PlayerNameBox.Text = profile.Name;
-        }
-        catch (OperationCanceledException)
-        {
-            LoginStatus.Text = "已取消登录。";
-        }
-        catch (Exception ex)
-        {
-            LoginStatus.Text = "登录失败：" + ex.Message;
-        }
-        finally
-        {
-            _loginCts?.Dispose();
-            _loginCts = null;
-            MicrosoftLoginButton.IsEnabled = true;
-            RefreshAccount();
-        }
-    }
-
-    private void Logout_Click(object? sender, RoutedEventArgs e)
-    {
-        var data = LauncherHost.Settings.Data;
-        if (!string.IsNullOrEmpty(data.ActiveMicrosoftAccountId))
-            MicrosoftAuthService.RemoveAccount(data.ActiveMicrosoftAccountId);
-
-        data = LauncherHost.Settings.Data;
-        if (data.AuthMode == AuthModes.Microsoft)
-        {
-            // 只把「当前生效的账号」清掉，其它账号还留着重登用
-            data.AuthMode = AuthModes.Offline;
-            data.AuthUuid = "";
-            data.AuthAccessToken = "";
-            data.AuthPlayerName = "";
-            LauncherHost.Settings.Save();
-        }
-
-        LoginStatus.IsVisible = true;
-        LoginStatus.Text = "已退出正版，切回离线模式。";
-        RefreshAccount();
-    }
-
-    private void AccountCombo_SelectionChanged(object? sender, SelectionChangedEventArgs e)
-    {
-        if (_suppressAccountSwitch || AccountCombo.SelectedIndex < 0) return;
-
-        var accounts = MicrosoftAuthService.GetAccounts();
-        if (AccountCombo.SelectedIndex >= accounts.Count) return;
-
-        try
-        {
-            MicrosoftAuthService.UseAccount(accounts[AccountCombo.SelectedIndex].Id);
-            LoginStatus.IsVisible = true;
-            LoginStatus.Text = $"已切换到 {accounts[AccountCombo.SelectedIndex].PlayerName}";
-        }
-        catch (Exception ex)
-        {
-            LoginStatus.IsVisible = true;
-            LoginStatus.Text = "切换失败：" + ex.Message;
-        }
-
-        RefreshAccount();
+        var name = string.IsNullOrWhiteSpace(data.PlayerName) ? "Steve" : data.PlayerName;
+        AccountSummary.Text = $"离线模式：{name}";
     }
 
     private async void RescanJava_Click(object? sender, RoutedEventArgs e) => await ScanJavaAsync();
+
+    // ------------------------------------------------------------------ 运行环境
+
+    private DependencyReport? _envReport;
+
+    /// <summary>
+    /// 检查系统库。放在设置页常驻显示，首启弹窗关掉之后用户还能在这里找到入口。
+    /// 检测要跑 ldconfig / fc-match，几百毫秒，必须离开 UI 线程。
+    /// </summary>
+    private async Task RefreshEnvironmentAsync()
+    {
+        EnvSummary.Text = "正在检查…";
+        EnvDetail.Text = "";
+        EnvStatus.Text = "";
+        EnvCommand.IsVisible = false;
+        EnvFixButton.IsVisible = false;
+
+        DependencyReport report;
+        try
+        {
+            report = await Task.Run(SystemDependencies.Check);
+        }
+        catch (Exception ex)
+        {
+            EnvSummary.Text = "检查失败：" + ex.Message;
+            return;
+        }
+
+        _envReport = report;
+
+        if (!report.HasMissing)
+        {
+            EnvSummary.Text = $"全部就绪（{report.Items.Count} 项检查通过）";
+            return;
+        }
+
+        var forLauncher = report.MissingForLauncher;
+        var forGame = report.MissingForGame;
+
+        if (forLauncher.Count > 0)
+        {
+            EnvSummary.Text = $"缺少 {forLauncher.Count} 项，启动器无法正常运行："
+                              + string.Join("、", forLauncher.Select(m => m.DisplayName));
+            EnvDetail.Text = "这些库启动器界面本身就要用。";
+        }
+        else
+        {
+            EnvSummary.Text = $"启动器可以正常运行；进游戏还缺 {forGame.Count} 项："
+                              + string.Join("、", forGame.Select(m => m.DisplayName));
+            EnvDetail.Text = "这些是 Minecraft 客户端才加载的库，缺了游戏会崩在图形或音频初始化。";
+        }
+
+        var manager = SystemDependencies.DetectPackageManager();
+        var packages = report.MissingPackages(manager);
+
+        if (packages.Count == 0)
+        {
+            EnvDetail.Text += " 未能识别你的发行版，请用系统包管理器手动安装。";
+            return;
+        }
+
+        EnvCommand.Text = SystemDependencies.BuildInstallCommand(manager, packages);
+        EnvCommand.IsVisible = true;
+        EnvFixButton.IsVisible = true;
+        EnvFixButton.IsEnabled = true;
+    }
+
+    private async void RecheckEnv_Click(object? sender, RoutedEventArgs e)
+        => await RefreshEnvironmentAsync();
+
+    private async void FixEnv_Click(object? sender, RoutedEventArgs e)
+    {
+        var report = _envReport;
+        if (report == null) return;
+
+        var manager = SystemDependencies.DetectPackageManager();
+        var packages = report.MissingPackages(manager);
+        if (packages.Count == 0) return;
+
+        EnvFixButton.IsEnabled = false;
+        EnvRecheckButton.IsEnabled = false;
+        EnvStatus.Text = "正在安装，可能弹出系统授权框…";
+
+        var result = await SystemDependencies.InstallAsync(manager, packages, line =>
+        {
+            if (string.IsNullOrWhiteSpace(line)) return;
+            var text = line.Length > 140 ? line[..140] + "…" : line;
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => EnvStatus.Text = text);
+        });
+
+        EnvFixButton.IsEnabled = true;
+        EnvRecheckButton.IsEnabled = true;
+
+        if (result.Success)
+        {
+            EnvStatus.Text = "安装完成，正在重新检查…";
+            await RefreshEnvironmentAsync();
+        }
+        else
+        {
+            EnvStatus.Text = "未能自动安装：" + result.Message + "。可以复制上面的命令到终端手动执行。";
+        }
+    }
 
     private void Save_Click(object? sender, RoutedEventArgs e)
     {

@@ -7,9 +7,9 @@
 # 依赖：gh（GitHub CLI）已登录，gh auth status 能看到账号。
 set -euo pipefail
 
-VERSION="1.1.10"
+VERSION="1.1.12"
 TAG="v${VERSION}"
-TITLE="星落 LaunCher Linux 移植版 v${VERSION}"
+TITLE="StarfallLauncher-Linux v${VERSION}（SFL-Linux）"
 
 REPO="${1:-}"
 if [[ -z "$REPO" ]]; then
@@ -29,17 +29,18 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 ASSETS=(
-  "dist/starfall-launcher-${VERSION}-linux-x64.tar.gz"
-  "dist/starfall-launcher-${VERSION}-linux-x64.zip"
-  "dist/starfall-launcher_${VERSION}_amd64.deb"
-  "dist/starfall-launcher-linux-${VERSION}-src.tar.gz"
+  "dist/starfalllauncher-linux-${VERSION}-x64"
+  "dist/starfalllauncher-linux_${VERSION}_amd64.deb"
+  "dist/starfalllauncher-linux-${VERSION}-x64.tar.gz"
+  "dist/starfalllauncher-linux-${VERSION}-x64.zip"
+  "dist/starfalllauncher-linux-${VERSION}-src.tar.gz"
   "dist/SHA256SUMS.txt"
 )
 
 for f in "${ASSETS[@]}"; do
   if [[ ! -f "$f" ]]; then
     echo "缺少产物: $f" >&2
-    echo "先跑 ./packaging/build.sh publish 并打压缩包。" >&2
+    echo "先跑 ./packaging/build.sh all 并打源码包。" >&2
     exit 1
   fi
 done
@@ -51,7 +52,7 @@ for f in "${ASSETS[@]}"; do printf '  %-56s %s\n' "$f" "$(du -h "$f" | cut -f1)"
 gh release create "$TAG" "${ASSETS[@]}" \
   --repo "$REPO" \
   --title "$TITLE" \
-  --notes-file "docs/RELEASE-${VERSION}.md" \
+  --notes-file "fx.md" \
   --latest \
   "${EXTRA[@]}"
 

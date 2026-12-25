@@ -55,6 +55,7 @@ public class SettingsService
             if (data.DownloadWorkers == 8)
                 data.DownloadWorkers = 64;
             ResolvePortablePaths(data);
+            MigrateToOffline(data);
             var service = new SettingsService(paths, data);
             service.Save();
             return service;
@@ -63,6 +64,43 @@ public class SettingsService
         {
             return new SettingsService(paths, new Settings { JavaPath = FindJava() });
         }
+    }
+
+    /// <summary>
+    /// 把残留的正版登录状态迁回离线。
+    ///
+    /// 移植版目前不启用 Microsoft 登录（应用注册尚未获批），
+    /// 但用户的配置可能是从上游或早期构建带过来的：
+    /// 里面存着过期的 accessToken 和 AuthMode=microsoft。
+    /// 如果不清理，启动时会拿着无效 token 去请求，报的是一串看不懂的 401。
+    /// </summary>
+    private static void MigrateToOffline(Settings data)
+    {
+        var hasOnlineState =
+            data.AuthMode != AuthModes.Offline
+            || !string.IsNullOrEmpty(data.AuthAccessToken)
+            || !string.IsNullOrEmpty(data.AuthUuid)
+            || !string.IsNullOrEmpty(data.ActiveMicrosoftAccountId)
+            || (data.MicrosoftAccounts != null && data.MicrosoftAccounts.Count > 0);
+
+        if (!hasOnlineState) return;
+
+        // 正版玩家名比默认的 Steve 有价值，留作离线名
+        if (!string.IsNullOrWhiteSpace(data.AuthPlayerName) && !string.IsNullOrWhiteSpace(data.PlayerName)
+            && string.Equals(data.PlayerName, "Steve", StringComparison.Ordinal))
+        {
+            data.PlayerName = data.AuthPlayerName.Trim();
+        }
+
+        data.AuthMode = AuthModes.Offline;
+        data.AuthUuid = "";
+        data.AuthAccessToken = "";
+        data.AuthClientToken = "";
+        data.AuthPlayerName = "";
+        data.ActiveMicrosoftAccountId = "";
+        data.MicrosoftRefreshToken = "";
+        data.MicrosoftTokenExpiresAt = 0;
+        data.MicrosoftAccounts?.Clear();
     }
 
     public void Save()

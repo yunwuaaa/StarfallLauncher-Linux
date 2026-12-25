@@ -5,7 +5,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <AssemblyName>starfall-cli</AssemblyName>
+    <AssemblyName>sfl</AssemblyName>
     <RootNamespace>StarfallLauncher.Cli</RootNamespace>
     <InvariantGlobalization>false</InvariantGlobalization>
   </PropertyGroup>

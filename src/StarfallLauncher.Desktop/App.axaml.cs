@@ -34,8 +34,24 @@ public partial class App : Application
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new Views.MainWindow();
+            var window = new Views.MainWindow();
+            desktop.MainWindow = window;
             desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
+
+            // 5) 窗口出来之后做一次系统依赖自检。
+            //    放这里而不是构造函数里：真要弹授权框时，主窗口已经画好了，不会出现「一片空白等很久」。
+            //    检测本身读文件/跑 ldconfig，扔到线程池；异常一律吞掉，不能因为自检把自己搞挂。
+            window.Opened += async (_, _) =>
+            {
+                try
+                {
+                    await Views.DependencyDialog.ShowIfMissingAsync(window);
+                }
+                catch
+                {
+                    // 自检失败不影响使用
+                }
+            };
         }
 
         base.OnFrameworkInitializationCompleted();

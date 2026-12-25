@@ -16,7 +16,7 @@ namespace QuartzLauncher.Desktop.Services;
 /// </summary>
 public static class ThemeService
 {
-    private static readonly Uri BaseUri = new("avares://starfall-launcher/");
+    private static readonly Uri BaseUri = new("avares://sfl-linux/");
     private static ResourceInclude? _current;
     private static bool _isDark;
 
@@ -33,8 +33,8 @@ public static class ThemeService
         var include = new ResourceInclude(BaseUri)
         {
             Source = new Uri(dark
-                ? "avares://starfall-launcher/Themes/Tokens.Dark.axaml"
-                : "avares://starfall-launcher/Themes/Tokens.Light.axaml")
+                ? "avares://sfl-linux/Themes/Tokens.Dark.axaml"
+                : "avares://sfl-linux/Themes/Tokens.Light.axaml")
         };
 
         var merged = Application.Current.Resources.MergedDictionaries;

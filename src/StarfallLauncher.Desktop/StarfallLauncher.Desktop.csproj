@@ -5,13 +5,13 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <AssemblyName>starfall-launcher</AssemblyName>
+    <AssemblyName>sfl-linux</AssemblyName>
     <RootNamespace>QuartzLauncher.Desktop</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
-    <Version>1.1.10</Version>
+    <Version>1.1.12</Version>
     <Company>星落 LaunCher 开发组</Company>
-    <Product>星落 LaunCher（Linux 移植版）</Product>
+    <Product>StarfallLauncher-Linux</Product>
   </PropertyGroup>
 
   <ItemGroup>
@@ -33,7 +33,7 @@
 
   <ItemGroup>
     <!-- 截图工具要读页面内部状态（比如 Java 探测是否结束），只放开给它 -->
-    <InternalsVisibleTo Include="starfall-shots" />
+    <InternalsVisibleTo Include="sfl-shots" />
   </ItemGroup>
 
 </Project>

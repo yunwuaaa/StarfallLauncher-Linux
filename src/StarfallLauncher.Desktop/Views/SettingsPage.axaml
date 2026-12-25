@@ -45,24 +45,31 @@
           </StackPanel>
         </Border>
 
-        <!-- 账号 -->
+        <!-- 账号（当前仅离线模式：正版登录待 Microsoft 应用注册获批后启用） -->
         <Border Classes="card">
-          <StackPanel Spacing="12">
+          <StackPanel Spacing="10">
             <TextBlock Text="账号" Classes="h2" />
             <TextBlock x:Name="AccountSummary" Classes="muted" TextWrapping="Wrap" />
+            <TextBlock Classes="muted" TextWrapping="Wrap"
+                       Text="正版登录尚未启用：本移植版还没拿到 Microsoft 应用注册，没有它就无法合法完成 OAuth 授权。当前一律以离线模式启动，玩家名在下方「游戏」里填写。离线模式进不了开了正版验证的服务器。" />
+          </StackPanel>
+        </Border>
 
+        <!-- 运行环境：依赖自检与一键安装 -->
+        <Border Classes="card">
+          <StackPanel Spacing="12">
+            <TextBlock Text="运行环境" Classes="h2" />
+            <TextBlock x:Name="EnvSummary" Classes="muted" TextWrapping="Wrap" />
+            <TextBlock x:Name="EnvDetail" Classes="muted" TextWrapping="Wrap" FontSize="12" />
+            <SelectableTextBlock x:Name="EnvCommand" IsVisible="False" Classes="muted"
+                                 FontFamily="monospace" FontSize="12" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="10">
-              <Button x:Name="MicrosoftLoginButton" Content="使用 Microsoft 账号登录"
-                      Classes="primary" Click="LoginMicrosoft_Click" />
-              <Button x:Name="LogoutButton" Content="退出正版" Classes="ghost"
-                      Click="Logout_Click" IsVisible="False" />
+              <Button x:Name="EnvRecheckButton" Content="重新检查" Classes="ghost"
+                      Click="RecheckEnv_Click" />
+              <Button x:Name="EnvFixButton" Content="安装缺失项" Classes="primary"
+                      Click="FixEnv_Click" IsVisible="False" />
             </StackPanel>
-
-            <ComboBox x:Name="AccountCombo" IsVisible="False" HorizontalAlignment="Stretch"
-                      SelectionChanged="AccountCombo_SelectionChanged" />
-
-            <SelectableTextBlock x:Name="LoginStatus" IsVisible="False"
-                                 TextWrapping="Wrap" Classes="muted" />
+            <TextBlock x:Name="EnvStatus" Classes="muted" TextWrapping="Wrap" />
           </StackPanel>
         </Border>
 
@@ -136,7 +143,7 @@
             <TextBlock Text="署名与许可" Classes="h2" />
             <TextBlock TextWrapping="Wrap"
                        Foreground="{DynamicResource TextPrimary}"
-                       Text="本程序是第三方基于「星落 LaunCher」独立进行的二次创作，与原作者无隶属关系。" />
+                       Text="本程序（StarfallLauncher-Linux）是第三方基于「星落 LaunCher」独立进行的二次创作，与原作者无隶属关系。" />
             <TextBlock TextWrapping="Wrap" Classes="muted"
                        Text="原作者：starfall　联系方式：dev@starfallmc.top / 2840109628@qq.com" />
             <TextBlock TextWrapping="Wrap" Classes="muted"

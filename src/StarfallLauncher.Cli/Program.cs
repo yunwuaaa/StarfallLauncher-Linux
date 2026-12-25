@@ -45,8 +45,7 @@ public static class Program
                 "set" => Set(args),
                 "delete" => Delete(args),
                 "account" => Account(),
-                "login" => await LoginAsync(args),
-                "logout" => Logout(),
+                "deps" => await DepsAsync(args),
                 "launch" => await LaunchAsync(args),
                 _ => Unknown(args[0])
             };
@@ -121,7 +120,7 @@ public static class Program
         var list = JavaService.DetectAll();
         if (list.Count == 0)
         {
-            Warn("没有找到任何 Java。可以执行 `starfall-cli install-java <版本>`，或手动装一个 JDK。");
+            Warn("没有找到任何 Java。可以执行 `sfl install-java <版本>`，或手动装一个 JDK。");
             return 0;
         }
 
@@ -146,7 +145,7 @@ public static class Program
         var dir = LauncherHost.Paths.VersionsDir;
         if (!Directory.Exists(dir))
         {
-            Warn("还没有安装任何版本。用 `starfall-cli install 1.21.4` 装一个。");
+            Warn("还没有安装任何版本。用 `sfl install 1.21.4` 装一个。");
             return 0;
         }
 
@@ -168,7 +167,7 @@ public static class Program
         var list = store.List();
         if (list.Count == 0)
         {
-            Warn("还没有实例。用 `starfall-cli create 我的世界 1.21.4` 建一个。");
+            Warn("还没有实例。用 `sfl create 我的世界 1.21.4` 建一个。");
             return 0;
         }
 
@@ -208,7 +207,7 @@ public static class Program
     {
         if (args.Length < 2)
         {
-            Fail("用法: starfall-cli install <版本号>   例如 install 1.21.4");
+            Fail("用法: sfl install <版本号>   例如 install 1.21.4");
             return 1;
         }
 
@@ -237,7 +236,7 @@ public static class Program
     {
         if (args.Length < 2 || !int.TryParse(args[1], out var major))
         {
-            Fail("用法: starfall-cli install-java <主版本>   例如 install-java 21");
+            Fail("用法: sfl install-java <主版本>   例如 install-java 21");
             return 1;
         }
 
@@ -276,7 +275,7 @@ public static class Program
     {
         if (args.Length < 3)
         {
-            Fail("用法: starfall-cli create <名称> <版本号>   例如 create 生存 1.21.4");
+            Fail("用法: sfl create <名称> <版本号>   例如 create 生存 1.21.4");
             return 1;
         }
 
@@ -303,7 +302,7 @@ public static class Program
         var root = store.Create(instance);
         Ok($"已创建实例 {id}");
         Row("目录", root);
-        Row("下一步", $"starfall-cli launch {id}");
+        Row("下一步", $"sfl launch {id}");
         return 0;
     }
 
@@ -320,7 +319,7 @@ public static class Program
     {
         if (args.Length < 2)
         {
-            Fail("用法: starfall-cli set <实例> [--memory 4096] [--java /path/to/java] [--jvm \"-XX:+UseG1GC\"]");
+            Fail("用法: sfl set <实例> [--memory 4096] [--java /path/to/java] [--jvm \"-XX:+UseG1GC\"]");
             return 1;
         }
 
@@ -378,7 +377,7 @@ public static class Program
     {
         if (args.Length < 2)
         {
-            Fail("用法: starfall-cli delete <实例>");
+            Fail("用法: sfl delete <实例>");
             return 1;
         }
 
@@ -424,107 +423,76 @@ public static class Program
         Header("当前账号");
         var data = LauncherHost.Settings.Data;
 
-        if (data.AuthMode == AuthModes.Microsoft && !string.IsNullOrEmpty(data.AuthUuid))
-        {
-            Row("模式", "正版");
-            Row("玩家", string.IsNullOrEmpty(data.AuthPlayerName) ? data.PlayerName : data.AuthPlayerName);
-            Row("UUID", data.AuthUuid);
-        }
-        else
-        {
-            Row("模式", "离线");
-            Row("玩家", data.PlayerName);
-        }
+        Row("模式", "离线");
+        Row("玩家", string.IsNullOrWhiteSpace(data.PlayerName) ? "Steve" : data.PlayerName);
 
-        var accounts = MicrosoftAuthService.GetAccounts();
-        if (accounts.Count > 0)
-        {
-            Console.WriteLine();
-            Console.WriteLine("已登录的正版账户：");
-            foreach (var item in accounts)
-            {
-                var mark = item.Id == data.ActiveMicrosoftAccountId ? "*" : " ";
-                Row($"  {mark} {item.PlayerName}", item.Uuid);
-            }
-        }
-
+        Console.WriteLine();
+        Console.WriteLine("  正版登录尚未启用：本移植版还没拿到 Microsoft 应用注册，");
+        Console.WriteLine("  没有它无法合法完成 OAuth 授权，因此一律以离线模式启动。");
+        Console.WriteLine("  离线模式进不了开启正版验证的服务器。");
         return 0;
     }
 
     /// <summary>
-    /// 正版登录。走回环回调，端口由内核分配——所以不占特权端口，Linux 普通用户也能用。
-    /// 没有图形界面时也能跑：链接会打印出来，在任何浏览器里打开都行（回调回到本机端口）。
+    /// 系统依赖自检。退出码：0 全就绪，2 有缺失（便于脚本判断），1 安装失败。
+    /// 加 --fix 会调包管理器安装缺失项（需要管理员授权）。
     /// </summary>
-    private static async Task<int> LoginAsync(string[] args)
+    private static async Task<int> DepsAsync(string[] args)
     {
-        Header("正版登录");
+        Header("系统依赖自检");
 
-        var minutes = 5;
-        var index = Array.IndexOf(args, "--timeout");
-        if (index >= 0 && index + 1 < args.Length && int.TryParse(args[index + 1], out var parsed))
-            minutes = Math.Clamp(parsed, 1, 30);
-
-        using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(minutes));
-        Console.CancelKeyPress += (_, e) =>
+        var report = SystemDependencies.Check();
+        foreach (var item in report.Items)
         {
-            e.Cancel = true;
-            cts.Cancel();
-        };
+            var scope = item.Scope == DependencyScope.Game ? "（进游戏需要）" : "";
+            var state = item.Found ? "✓ 已就绪" : "✗ 缺失";
+            Row(item.DisplayName + scope, state);
+        }
 
-        try
+        if (!report.HasMissing)
         {
-            var profile = await MicrosoftAuthService.LoginWithBrowserAsync(url =>
-            {
-                Console.WriteLine("请在浏览器中打开下面的地址完成授权（已尝试自动打开）：");
-                Console.WriteLine();
-                Console.WriteLine("  " + url);
-                Console.WriteLine();
-                Console.WriteLine($"回调地址：http://localhost（本机监听，无需管理员权限）。{minutes} 分钟内有效。");
-                Console.WriteLine();
-            }, cts.Token);
-
             Console.WriteLine();
-            Row("登录成功", profile.Name);
-            Row("UUID", profile.Uuid);
-            Row("已保存", LauncherHost.Paths.Root);
+            Console.WriteLine("全部就绪，可以正常启动游戏。");
             return 0;
         }
-        catch (OperationCanceledException)
+
+        if (!report.BlocksLauncher)
         {
-            Fail("登录已取消");
-            return 1;
-        }
-    }
-
-    private static int Logout()
-    {
-        Header("退出正版登录");
-        var data = LauncherHost.Settings.Data;
-        var current = data.ActiveMicrosoftAccountId;
-
-        if (!string.IsNullOrEmpty(current))
-            MicrosoftAuthService.RemoveAccount(current);
-
-        data = LauncherHost.Settings.Data;
-        if (data.AuthMode == AuthModes.Microsoft)
-        {
-            data.AuthMode = AuthModes.Offline;
-            data.AuthUuid = "";
-            data.AuthAccessToken = "";
-            data.AuthPlayerName = "";
-            LauncherHost.Settings.Save();
+            Console.WriteLine();
+            Console.WriteLine("启动器可以正常打开；上面标「进游戏需要」的项缺失时，游戏会崩在图形或音频初始化。");
         }
 
-        Row("当前模式", "离线");
-        Row("玩家", data.PlayerName);
-        return 0;
+        var manager = SystemDependencies.DetectPackageManager();
+        var packages = report.MissingPackages(manager);
+
+        Console.WriteLine();
+        Row("包管理器", manager.ToDisplayName());
+        if (packages.Count == 0)
+        {
+            Console.WriteLine("未识别的发行版，请手动安装缺失的库。");
+            return 2;
+        }
+
+        var command = SystemDependencies.BuildInstallCommand(manager, packages);
+        Console.WriteLine("安装命令：");
+        Console.WriteLine("  " + command);
+
+        if (!args.Contains("--fix")) return 2;
+
+        Console.WriteLine();
+        Console.WriteLine("正在执行安装（会请求管理员授权）…");
+        var result = await SystemDependencies.InstallAsync(
+            manager, packages, line => Console.WriteLine("  " + line));
+
+        Row("结果", result.Success ? "安装完成，请重新运行以确认" : "未完成：" + result.Message);
+        return result.Success ? 0 : 1;
     }
 
     private static async Task<int> LaunchAsync(string[] args)
     {
         if (args.Length < 2)
         {
-            Fail("用法: starfall-cli launch <实例ID或名称> [--dry-run]");
+            Fail("用法: sfl launch <实例ID或名称> [--dry-run]");
             return 1;
         }
 
@@ -538,7 +506,7 @@ public static class Program
 
         if (instance == null)
         {
-            Fail($"找不到实例 {key}，先运行 `starfall-cli instances` 看看有哪些");
+            Fail($"找不到实例 {key}，先运行 `sfl instances` 看看有哪些");
             return 1;
         }
 
@@ -706,9 +674,9 @@ public static class Program
     private static void PrintHelp()
     {
         Console.WriteLine("""
-            星落 LaunCher · 命令行版（跨平台内核验证工具）
+            StarfallLauncher-Linux · 命令行版（SFL）
 
-            用法: starfall-cli <命令> [参数]
+            用法: sfl <命令> [参数]
 
               doctor                    检查系统环境、Java、图形运行库
               java [--scan]             列出可用 Java，--scan 走完整扫描流程
@@ -721,9 +689,8 @@ public static class Program
               set <实例> [--memory MB] [--java 路径] [--jvm "参数"] [--dir 目录]
                                         修改实例级设置（0/留空 = 跟随全局）
               delete <实例>             删除实例（版本文件无其他实例引用时一并删除）
-              account                   查看当前使用的账号
-              login [--timeout 分钟]    发起正版登录（打印授权链接，无界面也能用）
-              logout                    退出正版，切回离线
+              account                   查看当前账号（离线）
+              deps [--fix]              系统依赖自检，--fix 调包管理器安装缺失项
               launch <实例> [--dry-run] 启动实例，--dry-run 只打印命令不执行
 
             环境变量:

@@ -175,7 +175,7 @@ public static class FeedbackService
     public static string BuildBundle(string kindText, string message, string contact, string diagnostics, string logs)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("==== 星落 Launcher 反馈 ====");
+        sb.AppendLine("==== StarfallLauncher-Linux 反馈 ====");
         sb.AppendLine("类型：" + kindText);
         sb.AppendLine("时间：" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
         if (!string.IsNullOrWhiteSpace(contact)) sb.AppendLine("联系方式：" + contact);
@@ -200,7 +200,7 @@ public static class FeedbackService
         try
         {
             var desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-            var path = Path.Combine(desktop, $"星落反馈-{DateTime.Now:yyyyMMdd-HHmmss}.txt");
+            var path = Path.Combine(desktop, $"SFL反馈-{DateTime.Now:yyyyMMdd-HHmmss}.txt");
             File.WriteAllText(path, text, new UTF8Encoding(false));
             return path;
         }

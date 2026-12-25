@@ -10,7 +10,7 @@
   -->
   <Application.Styles>
     <FluentTheme />
-    <StyleInclude Source="avares://starfall-launcher/Themes/Controls.axaml" />
+    <StyleInclude Source="avares://sfl-linux/Themes/Controls.axaml" />
   </Application.Styles>
 
 </Application>
