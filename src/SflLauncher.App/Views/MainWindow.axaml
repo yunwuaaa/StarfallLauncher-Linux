@@ -1,0 +1,36 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SflLauncher.App.Views.MainWindow"
+        Title="SFL-Linux — StarfallLauncher-Linux"
+        Width="1020" Height="700"
+        MinWidth="860" MinHeight="560"
+        WindowStartupLocation="CenterScreen">
+  <Grid ColumnDefinitions="190,*">
+    <Border Grid.Column="0" Background="#0F172A" Padding="12">
+      <StackPanel Spacing="8">
+        <TextBlock Text="SFL-Linux" FontSize="20" FontWeight="Bold" Margin="8,8,8,0" />
+        <TextBlock Text="StarfallLauncher-Linux" FontSize="11" Opacity="0.55" Margin="8,0,8,16" TextWrapping="Wrap" />
+        <Button x:Name="HomeButton" Content="首页" HorizontalAlignment="Stretch" Click="OnHomeClick" />
+        <Button x:Name="SettingsButton" Content="设置" HorizontalAlignment="Stretch" Click="OnSettingsClick" />
+      </StackPanel>
+    </Border>
+
+    <Grid Grid.Column="1" RowDefinitions="*,Auto">
+      <ContentControl Grid.Row="0" x:Name="PageHost" />
+
+      <Border Grid.Row="1" x:Name="LogPanel" Background="#0B1220" BorderBrush="#1F2937" BorderThickness="0,1,0,0" Padding="12,8" IsVisible="False">
+        <Grid RowDefinitions="Auto,Auto">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="运行日志" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="清空" FontSize="11" Padding="8,2" Click="OnClearLog" />
+          </Grid>
+          <TextBox Grid.Row="1" x:Name="LogBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+                   Height="150" Margin="0,6,0,0" Background="Transparent" BorderThickness="0"
+                   FontFamily="monospace" FontSize="11"
+                   ScrollViewer.VerticalScrollBarVisibility="Auto"
+                   ScrollViewer.HorizontalScrollBarVisibility="Auto" />
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

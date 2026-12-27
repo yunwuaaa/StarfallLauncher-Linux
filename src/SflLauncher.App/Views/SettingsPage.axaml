@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SflLauncher.App.Views.SettingsPage">
+  <ScrollViewer>
+    <StackPanel Margin="24" Spacing="14" MaxWidth="760" HorizontalAlignment="Left">
+
+      <TextBlock Text="设置" FontSize="24" FontWeight="SemiBold" />
+
+      <Border Classes="card" Width="720" Margin="0">
+        <StackPanel Spacing="8">
+          <TextBlock Text="账号（离线模式）" FontWeight="SemiBold" />
+          <TextBlock Text="当前仅支持离线用户名，正版登录待后续版本。" Opacity="0.6" FontSize="12" />
+          <TextBox x:Name="UsernameBox" MaxWidth="320" HorizontalAlignment="Left" MinWidth="280" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card" Width="720" Margin="0">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Java" FontWeight="SemiBold" />
+          <TextBlock x:Name="JavaStatusText" Opacity="0.75" TextWrapping="Wrap" />
+          <ComboBox x:Name="JavaBox" HorizontalAlignment="Stretch" MinWidth="420" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="刷新探测" Click="OnDetectJava" />
+            <Button Content="使用选中" Click="OnUseSelectedJava" />
+            <TextBlock x:Name="DetectStatusText" VerticalAlignment="Center" Opacity="0.6" FontSize="12" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+            <TextBlock Text="下载 JDK：" VerticalAlignment="Center" />
+            <ComboBox x:Name="JdkBox" Width="100" />
+            <Button x:Name="DownloadButton" Content="下载并安装" Click="OnDownloadJdk" />
+          </StackPanel>
+          <TextBlock x:Name="JdkStatusText" Opacity="0.7" FontSize="12" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card" Width="720" Margin="0">
+        <StackPanel Spacing="8">
+          <TextBlock Text="游戏目录" FontWeight="SemiBold" />
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBox x:Name="GameDirBox" />
+            <Button Grid.Column="1" Content="浏览..." Margin="8,0,0,0" Click="OnBrowse" />
+          </Grid>
+          <TextBlock Text="默认：~/.minecraft" Opacity="0.55" FontSize="12" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card" Width="720" Margin="0">
+        <StackPanel Spacing="8">
+          <TextBlock Text="内存分配" FontWeight="SemiBold" />
+          <Slider x:Name="MemorySlider" Minimum="512" Maximum="8192" TickFrequency="256" IsSnapToTickEnabled="True" Value="2048" ValueChanged="OnMemoryChanged" />
+          <TextBlock x:Name="MemoryText" Opacity="0.75" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card" Width="720" Margin="0">
+        <StackPanel Spacing="8">
+          <TextBlock Text="下载源" FontWeight="SemiBold" />
+          <ComboBox x:Name="SourceBox" Width="220" HorizontalAlignment="Left" />
+          <TextBlock Text="自动：启动时测速，官方与 BMCLAPI 哪个快用哪个。" Opacity="0.55" FontSize="12" />
+        </StackPanel>
+      </Border>
+
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <Button Content="保存设置" Classes="accent" Click="OnSave" />
+        <TextBlock x:Name="SaveStatusText" VerticalAlignment="Center" Opacity="0.7" />
+      </StackPanel>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

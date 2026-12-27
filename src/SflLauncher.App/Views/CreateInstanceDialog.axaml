@@ -1,0 +1,25 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SflLauncher.App.Views.CreateInstanceDialog"
+        Title="新建实例"
+        Width="480" Height="360"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <Grid Margin="24" RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">
+    <TextBlock Text="实例名称" />
+    <TextBox Grid.Row="1" x:Name="NameBox" Text="新实例" Margin="0,4,0,14" />
+
+    <TextBlock Grid.Row="2" Text="Minecraft 版本（仅正式版）" />
+    <ComboBox Grid.Row="3" x:Name="VersionBox" Margin="0,4,0,14" HorizontalAlignment="Stretch" />
+
+    <StackPanel Grid.Row="4" VerticalAlignment="Bottom">
+      <ProgressBar x:Name="ProgressBar" Height="8" Minimum="0" Maximum="100" Value="0" />
+      <TextBlock x:Name="StatusText" Margin="0,8,0,0" TextWrapping="Wrap" Opacity="0.8" />
+    </StackPanel>
+
+    <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
+      <Button Content="取消" x:Name="CancelButton" Click="OnCancel" />
+      <Button Content="下载并创建" x:Name="CreateButton" Classes="accent" Click="OnCreate" />
+    </StackPanel>
+  </Grid>
+</Window>

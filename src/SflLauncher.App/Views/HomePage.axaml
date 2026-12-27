@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SflLauncher.App.Views.HomePage">
+  <Grid RowDefinitions="Auto,*" Margin="24">
+    <Grid ColumnDefinitions="*,Auto,Auto" VerticalAlignment="Center">
+      <TextBlock Text="实例" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center" />
+      <Button Grid.Column="1" Content="刷新" Margin="0,0,8,0" Click="OnRefresh" />
+      <Button Grid.Column="2" Content="+ 新建实例" Classes="accent" Click="OnNewInstance" />
+    </Grid>
+
+    <ScrollViewer Grid.Row="1" Margin="0,20,0,0">
+      <Panel>
+        <ItemsControl ItemsSource="{Binding Instances}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Classes="card">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="{Binding Name}" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding VersionLabel}" Opacity="0.75" />
+                  <TextBlock Text="{Binding LastPlayedLabel}" Opacity="0.55" FontSize="12" />
+                  <TextBlock Text="{Binding Status}" Foreground="#93C5FD" FontSize="12" />
+                  <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+                    <Button Content="{Binding LaunchLabel}" Command="{Binding LaunchCommand}" Classes="accent" />
+                    <Button Content="目录" Command="{Binding OpenFolderCommand}" />
+                    <Button Content="删除" Command="{Binding DeleteCommand}" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <StackPanel IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" Margin="0,80,0,0">
+          <TextBlock Text="还没有实例" FontSize="18" Opacity="0.8" HorizontalAlignment="Center" />
+          <TextBlock Text="点击右上角「新建实例」下载一个原版 Minecraft 开始。" Opacity="0.55" HorizontalAlignment="Center" />
+        </StackPanel>
+      </Panel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>
